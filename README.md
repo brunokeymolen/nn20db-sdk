@@ -6,7 +6,7 @@
 ![Index](https://img.shields.io/badge/Index-HNSW-7c3aed)
 ![Storage](https://img.shields.io/badge/Storage-LFS%20%2F%20NAND-f59e0b)
 
-**nn20db** C-library, enables million-scale vector search on small devices.
+**nn20db** C static library, no dependencies, enables million-scale vector search on small devices.
 
 It runs on Linux and embedded hardware such as the **ESP32-S3** and **ESP32-P4**, searches directly from low-cost persistent storage, and is designed for datasets that are **far larger than available RAM**. The goal is simple: local vector search without a server, cloud service, GPU, or large memory budget.
 
