@@ -1,7 +1,7 @@
 # nn20db - persistent vector search for small offline devices
 
-![Linux SDK](https://img.shields.io/badge/Linux-SDK%201.2.0-2ea44f)
-![ESP32--P4 SDK](https://img.shields.io/badge/ESP32-SDK%201.2.0-e5532d)
+![Linux SDK](https://img.shields.io/badge/Linux-SDK%201.3.0-2ea44f)
+![ESP32--P4 SDK](https://img.shields.io/badge/ESP32-SDK%201.3.0-e5532d)
 ![Python API](https://img.shields.io/badge/Python-API-3776ab)
 ![Index](https://img.shields.io/badge/Index-HNSW-7c3aed)
 ![Storage](https://img.shields.io/badge/Storage-LFS%20%2F%20NAND-f59e0b)
@@ -14,10 +14,12 @@ This repository is the public SDK/demo shell for `nn20db`. It contains install t
 
 > Status: **beta SDK release**. The API and demo layout may still evolve.
 
-### What's new in v1.2.0
+### What's new in v1.3.0
 
-- **Product Quantization (PQ)** — vectors can be stored as compact PQ codes (e.g. 32 subvectors × 8-bit codebooks) instead of raw fp32, shrinking per-node storage significantly at the cost of some recall. See [PQ_OPTIMIZATION.md](demos/sift128/PQ_OPTIMIZATION.md) for tuning notes and measured trade-offs.
-- **Read-only storage mode** (`NN20DB_STORAGE_FLAGS_READ_ONLY`) — skips write-path bookkeeping and enables faster SD/FAT seeks. This optional mode is the expected deployment pattern on ESP32: build the index on Linux, copy it to the device, and search from SD/flash without further writes.
+- **Memory Allocator Hooks** - Added support for custom memory allocators across all internal nn20db allocations.
+Applications can provide their own alloc/free/realloc functions, with automatic realloc fallback when needed.
+Passing NULL restores the platform default allocator, including PSRAM-preferring allocation on ESP32.
+
 
 <table>
   <tr>
