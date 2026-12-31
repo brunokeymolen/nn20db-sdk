@@ -1,7 +1,7 @@
 # nn20db - persistent vector search for small offline devices
 
-![Linux SDK](https://img.shields.io/badge/Linux-SDK%201.3.0-2ea44f)
-![ESP32--P4 SDK](https://img.shields.io/badge/ESP32-SDK%201.3.0-e5532d)
+![Linux SDK](https://img.shields.io/badge/Linux-SDK%201.4.0-2ea44f)
+![ESP32--P4 SDK](https://img.shields.io/badge/ESP32-SDK%201.4.0-e5532d)
 ![Python API](https://img.shields.io/badge/Python-API-3776ab)
 ![Index](https://img.shields.io/badge/Index-HNSW-7c3aed)
 ![Storage](https://img.shields.io/badge/Storage-LFS%20%2F%20NAND-f59e0b)
@@ -14,12 +14,12 @@ This repository is the public SDK/demo shell for `nn20db`. It contains install t
 
 > Status: **beta SDK release**. The API and demo layout may still evolve.
 
-### What's new in v1.3.0
+### What's new in v1.4.0
 
-- **Memory Allocator Hooks** - Added support for custom memory allocators across all internal nn20db allocations.
-Applications can provide their own alloc/free/realloc functions, with automatic realloc fallback when needed.
-Passing NULL restores the platform default allocator, including PSRAM-preferring allocation on ESP32.
-
+- **Vector delete** - `nn20db_vector_remove()` (Python: `db.remove(id)`) now works on HNSW indexes, for both memory and LFS storage.
+Deleted vectors no longer appear in search results, and the delete is durable after a sync or close. Existing databases keep working, the on-disk format is unchanged.
+- **Better graphs with `diversity_alpha = 0`** - inserts linked new vectors to the farthest candidates instead of the closest. Databases built with this setting should be rebuilt.
+- **Fixes** - wide searches no longer fail with `STORAGE_FULL`; memory leaks and an out-of-bounds read in the linear index are gone.
 
 <table>
   <tr>
@@ -55,7 +55,8 @@ k = 10, ef_search=14, 64
 - ESP32 demos for v1.2.0 are tested in search-only (RO) mode by design, adding vectors on esp32 is possible but it can get slow, demos for v1.0.0 are in RW mode but focuses on read performance only. It is suggested to add sporadically.
 - Large indexes should currently be built on Linux and copied to the target device.
 - Multi-threaded search is not implemented yet; use `search_threads = 1`.
-- Delete is not implemented yet.
+- Delete marks HNSW vectors as removed but does not reclaim their storage, and searches slow down as the deleted share grows. Rebuild the database if most of it was deleted. Once a database contains deletes, use SDK v1.4.0 or later to search it: older versions still return the deleted vectors.
+- Delete is not available for linear indexes on LFS storage.
 
 ---
 

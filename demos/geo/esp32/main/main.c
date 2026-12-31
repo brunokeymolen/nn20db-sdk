@@ -101,7 +101,7 @@ static const nn20db_config s_config = {
         .cache = {
             .enabled     = 1,
             .max_entries = 500,
-            ,max_object_size_bytes = 2048
+            .max_object_size_bytes = 2048
         },
     },
     .metric = {
