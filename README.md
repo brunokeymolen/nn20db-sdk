@@ -1,7 +1,7 @@
 # nn20db - persistent vector search for small offline devices
 
-![Linux SDK](https://img.shields.io/badge/Linux-SDK%201.5.0-2ea44f)
-![ESP32--P4 SDK](https://img.shields.io/badge/ESP32-SDK%201.5.0-e5532d)
+![Linux SDK](https://img.shields.io/badge/Linux-SDK%201.5.1-2ea44f)
+![ESP32--P4 SDK](https://img.shields.io/badge/ESP32-SDK%201.5.1-e5532d)
 ![Python API](https://img.shields.io/badge/Python-API-3776ab)
 ![Index](https://img.shields.io/badge/Index-HNSW-7c3aed)
 ![Storage](https://img.shields.io/badge/Storage-LFS%20%2F%20NAND-f59e0b)
@@ -13,6 +13,14 @@ It runs on Linux and embedded hardware such as the **ESP32-S3** and **ESP32-P4**
 This repository is the public SDK/demo shell for `nn20db`. It contains install tooling, demo applications, Python bindings, and release notes. The proprietary static libraries are not committed to this repository; they are installed into `sdk/<target>/current` from SDK tarballs.
 
 > Status: **beta SDK release**. The API and demo layout may still evolve.
+
+### What's new in v1.5.1
+
+- **Linux HNSW batch insertion.** Workers now share one node cache on writable LFS indexes. Set `tuning.hnsw_node_cache_capacity` once per handle. A value of `0` selects 512 nodes. As workers use more of the cache, resident memory can increase.
+- **SIFT-128 results.** With eight threads and a 10,000-node cache, throughput rose from 666 to 1,491 inserts/s compared with v1.5.0. With 128 nodes it rose from 681 to 719 inserts/s. All four runs reached 98.35% recall@10 after reopening. These measurements used 10,000 vectors on Linux with an SSD and OS page caching.
+- **LFS recovery on all targets.** Reopening a log with variable-length edge records could drop the last complete update, including a deletion. v1.5.1 preserves complete records without changing the file format. Upgrade before reopening affected databases. If an earlier version already truncated an update, restore an intact backup or rebuild from the original data.
+
+[Download SDK v1.5.1](https://github.com/brunokeymolen/nn20db-sdk/releases/tag/release-1.5.1)
 
 ### What's new in v1.5.0
 
@@ -339,7 +347,9 @@ The index is selected with `cfg.index.type`:
 | `NN20DB_INDEX_LINEAR_CONFIG` | Brute-force scan, useful for small data or testing. |
 | `NN20DB_INDEX_HNSW_CONFIG` | Hierarchical Navigable Small World graph for approximate nearest-neighbour search. |
 
-HNSW keeps graph nodes in storage and uses an in-memory read cache around the entry-point neighbourhood to reduce repeated storage reads during traversal.
+HNSW keeps graph nodes in storage. On reopen it warms a node cache near the graph entry point. Set `tuning.hnsw_node_cache_capacity` to the number of nodes that fit your RAM budget. Zero selects 512 nodes.
+
+On Linux, workers in `nn20db_vector_add_batch()` share this cache on writable LFS indexes. The writer refreshes it between groups. Give the batch call exclusive access to the handle and pass the worker count directly to it. Keep `index.hnsw.search_threads = 1` and disable the separate storage cache with `storage.cache.enabled = 0`. Use one thread on ESP32 or with product quantization. See the packaged `MULTITHREADING.md` for the C example and memory measurements.
 
 Main HNSW options:
 
