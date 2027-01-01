@@ -1,7 +1,7 @@
 # nn20db - persistent vector search for small offline devices
 
-![Linux SDK](https://img.shields.io/badge/Linux-SDK%201.4.0-2ea44f)
-![ESP32--P4 SDK](https://img.shields.io/badge/ESP32-SDK%201.4.0-e5532d)
+![Linux SDK](https://img.shields.io/badge/Linux-SDK%201.5.0-2ea44f)
+![ESP32--P4 SDK](https://img.shields.io/badge/ESP32-SDK%201.5.0-e5532d)
 ![Python API](https://img.shields.io/badge/Python-API-3776ab)
 ![Index](https://img.shields.io/badge/Index-HNSW-7c3aed)
 ![Storage](https://img.shields.io/badge/Storage-LFS%20%2F%20NAND-f59e0b)
@@ -13,6 +13,15 @@ It runs on Linux and embedded hardware such as the **ESP32-S3** and **ESP32-P4**
 This repository is the public SDK/demo shell for `nn20db`. It contains install tooling, demo applications, Python bindings, and release notes. The proprietary static libraries are not committed to this repository; they are installed into `sdk/<target>/current` from SDK tarballs.
 
 > Status: **beta SDK release**. The API and demo layout may still evolve.
+
+### What's new in v1.5.0
+
+- **Parallel HNSW batch insertion on Linux.** The C API adds `nn20db_vector_add_batch` for writable LFS and memory-backed indexes. Set `storage.cache.enabled = 0`, keep `search_threads = 1`, and pass the desired thread count to the batch call. Give one caller exclusive use of the handle.
+- **Disk-backed SIFT benchmark.** Four threads reached 726 inserts/sec versus 287 serial, a 2.53× speedup on a 10,000-vector subset. Peak engine allocation was 995 KiB for a 9.1 MiB index and recall@10 was 98.35% after reopening. The Linux host used an SSD and OS page caching. ESP32 batch insertion is serial.
+- **Raise HNSW query depth on reopen.** Set a higher `index.hnsw.ef_search` in `nn20db_open_with_config` to raise the default on that handle and increase its search limit if needed. The index can be reopened without rebuilding it.
+- **Packaged guides.** See `include/MULTITHREADING.md` for a complete C example and `include/CONFIGURATION.md` for the HNSW search limit.
+
+[Download SDK v1.5.0](https://github.com/brunokeymolen/nn20db-sdk/releases/tag/release-1.5.0)
 
 ### What's new in v1.4.0
 
