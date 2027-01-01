@@ -1,7 +1,7 @@
 # nn20db - persistent vector search for small offline devices
 
-![Linux SDK](https://img.shields.io/badge/Linux-SDK%201.5.1-2ea44f)
-![ESP32--P4 SDK](https://img.shields.io/badge/ESP32-SDK%201.5.1-e5532d)
+![Linux SDK](https://img.shields.io/badge/Linux-SDK%201.5.2-2ea44f)
+![ESP32--P4 SDK](https://img.shields.io/badge/ESP32-SDK%201.5.2-e5532d)
 ![Python API](https://img.shields.io/badge/Python-API-3776ab)
 ![Index](https://img.shields.io/badge/Index-HNSW-7c3aed)
 ![Storage](https://img.shields.io/badge/Storage-LFS%20%2F%20NAND-f59e0b)
@@ -13,6 +13,14 @@ It runs on Linux and embedded hardware such as the **ESP32-S3** and **ESP32-P4**
 This repository is the public SDK/demo shell for `nn20db`. It contains install tooling, demo applications, Python bindings, and release notes. The proprietary static libraries are not committed to this repository; they are installed into `sdk/<target>/current` from SDK tarballs.
 
 > Status: **beta SDK release**. The API and demo layout may still evolve.
+
+### What's new in v1.5.2
+
+- **Read-only HNSW.** Sync and close leave `ep.bin` untouched on a read-only handle. On Linux, a writable handle stages entry-point updates and atomically replaces the file.
+- **LFS errors during HNSW search.** The search now returns storage corruption and I/O errors it encounters during traversal. A zeroed LFS record header now returns `NN20DB_ERROR_CORRUPTED_DATA`. Keep file checksums for detecting payload-only corruption and for verifying records a search may never read.
+- **SDK diagnostics.** Linux, ESP32-P4 and ESP32-S3 diagnostics use relative source paths.
+
+[Download SDK v1.5.2](https://github.com/brunokeymolen/nn20db-sdk/releases/tag/release-1.5.2)
 
 ### What's new in v1.5.1
 
